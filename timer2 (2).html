@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高级科技计时器</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #10101f, #1a1a3a);
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: background 0.5s ease;
+  }
+
+  /* 开场科技动画 */
+  .intro-animation {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: fadeOut 1s 3s forwards;
+  }
+
+  .intro-text {
+    font-size: 36px;
+    color: #00ffff;
+    text-shadow: 0 0 10px #00ffff, 0 0 30px #00ffff;
+    animation: flicker 1s infinite alternate;
+  }
+
+  @keyframes flicker {
+    0% { opacity: 0.4; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes fadeOut {
+    to { opacity: 0; visibility: hidden; }
+  }
+
+  /* 控制面板 */
+  .control {
+    margin: 10px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+
+  input, button, select {
+    padding: 10px 14px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    outline: none;
+  }
+
+  button {
+    background: #00eaff;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background: #0099aa;
+    color: #fff;
+  }
+
+  /* 时间显示 */
+  #timeDisplay {
+    font-size: 70px;
+    font-weight: bold;
+    margin: 30px 0;
+    text-shadow: 0 0 15px #fff;
+    transition: font-size 0.3s;
+    user-select: none;
+  }
+
+  /* 颜色面板 */
+  .color-control {
+    margin: 10px 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+
+</style>
+</head>
+
+<body>
+
+<!-- 科技开场动画 -->
+<div class="intro-animation">
+  <div class="intro-text">SYSTEM STARTING...</div>
+</div>
+
+<!-- 时间输入 -->
+<div class="control">
+  <input type="number" id="min" placeholder="分钟" min="0" value="0">
+  <input type="number" id="sec" placeholder="秒" min="0" value="3">
+  <button id="setBtn">设定时间</button>
+</div>
+
+<!-- 控制按钮 -->
+<div class="control">
+  <button id="start">开始</button>
+  <button id="pause">暂停</button>
+  <button id="reset">重置</button>
+</div>
+
+<!-- 背景与字体设置 -->
+<div class="color-control">
+  背景颜色：<input type="color" id="bg1" value="#10101f">
+  渐变颜色：<input type="color" id="bg2" value="#1a1a3a">
+  <button id="setGrad">应用渐变背景</button>
+</div>
+
+<div class="control">
+  字体大小：
+  <select id="fontSize">
+    <option value="40">小</option>
+    <option value="70" selected>中</option>
+    <option value="100">大</option>
+    <option value="130">超大</option>
+  </select>
+</div>
+
+<!-- 时间显示 -->
+<div id="timeDisplay">00:00</div>
+
+<!-- 提示音 -->
+<audio id="alertSound" preload="auto">
+  <source src="https://cdn.jsdelivr.net/gh/fadycosmos/sounds/beep-warning.mp3" type="audio/mpeg">
+
+
+<script>
+  // 移除开场动画
+  setTimeout(() => {
+    document.querySelector('.intro-animation').remove();
+  }, 3000);
+
+  let m = 0, s = 0;
+  let timer = null;
+  let running = false;
+
+  const display = document.getElementById('timeDisplay');
+  const alertSound = document.getElementById('alertSound');
+
+  // 显示时间
+  function show() {
+    display.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  // 设定时间
+  document.getElementById('setBtn').onclick = () => {
+    m = parseInt(document.getElementById('min').value) || 0;
+    s = parseInt(document.getElementById('sec').value) || 0;
+    show();
+  };
+
+  // 倒计时
+  function count() {
+    if (m === 0 && s === 0) {
+      clearInterval(timer);
+      running = false;
+      alertSound.play();
+      alert("时间到！");
+      return;
+    }
+    s--;
+    if (s < 0) {
+      s = 59;
+      m--;
+    }
+    show();
+  }
+
+  // 开始
+  document.getElementById('start').onclick = () => {
+    if (!running) {
+      running = true;
+      timer = setInterval(count, 1000);
+    }
+  };
+
+  // 暂停
+  document.getElementById('pause').onclick = () => {
+    running = false;
+    clearInterval(timer);
+  };
+
+  // 重置
+  document.getElementById('reset').onclick = () => {
+    running = false;
+    clearInterval(timer);
+    m = 0;
+    s = 0;
+    show();
+  };
+
+  // 渐变背景
+  document.getElementById('setGrad').onclick = () => {
+    const c1 = document.getElementById('bg1').value;
+    const c2 = document.getElementById('bg2').value;
+    document.body.style.background = `linear-gradient(135deg, ${c1}, ${c2})`;
+  };
+
+  // 字体大小
+  document.getElementById('fontSize').onchange = (e) => {
+    display.style.fontSize = e.target.value + 'px';
+  };
+
+  show();
+</script>
+
+</body>
+</html>
